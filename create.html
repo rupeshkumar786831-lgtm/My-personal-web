@@ -1,0 +1,265 @@
+<!DOCTYPE html>          
+<html>          
+<head>          
+<title>Create Project</title>          
+          
+<meta name="viewport" content="width=device-width, initial-scale=1.0">          
+          
+<style>          
+body{          
+  margin:0;          
+  height:100vh;          
+  font-family:'Poppins', sans-serif;          
+          
+  display:flex;          
+  justify-content:center;          
+  align-items:center;          
+          
+  background: linear-gradient(270deg, #0f172a, #1e293b, #020617);          
+  background-size:600% 600%;          
+  animation:bgMove 10s ease infinite;          
+}          
+          
+@keyframes bgMove{          
+  0%{background-position:0% 50%;}          
+  50%{background-position:100% 50%;}          
+  100%{background-position:0% 50%;}          
+}          
+          
+.container{        
+  height: 850px;         
+  width:90%;          
+  max-width:400px;          
+  padding:20px;          
+  margin:auto;          
+          
+  background: rgba(255,255,255,0.08);          
+  backdrop-filter: blur(15px);          
+          
+  border-radius:12px;          
+  border:1px solid rgba(255,255,255,0.2);          
+          
+  box-shadow:0 0 20px rgba(0,0,0,0.6);          
+}          
+          
+h2{          
+  text-align:center;          
+  color:white;          
+  margin-bottom:15px;          
+}          
+          
+input, textarea{          
+  width:100%;          
+  padding:12px;          
+  margin-top:12px;          
+  border:none;          
+  outline:none;          
+  border-radius:12px;          
+  background: rgba(255,255,255,0.1);          
+  color:white;          
+  font-size:14px;          
+  box-sizing: border-box;          
+}          
+          
+textarea{          
+  height:650px;          
+  resize:none;          
+}          
+          
+button{          
+  width:100%;          
+  margin-top:15px;          
+  padding:12px;          
+  border:none;          
+  border-radius:20px;          
+  background:#22c55e;          
+  color:white;          
+  font-size:16px;          
+  font-weight:bold;          
+  cursor:pointer;          
+}          
+          
+.back-icon {          
+  position: fixed;          
+  top: 10px;          
+  left: 10px;          
+  font-size: 30px;          
+  color: white;          
+  cursor: pointer;          
+  user-select: none;          
+  z-index: 9999;          
+}          
+</style>          
+          
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap" rel="stylesheet">          
+</head>          
+          
+<body>          
+      
+<div class="back-icon" onclick="goBack()">⬅</div>          
+      
+<div class="container">          
+  <h2>🚀 Create Project</h2>          
+          
+  <input type="text" id="title" placeholder="Enter Title">          
+          
+  <textarea id="content" placeholder="Write here..."></textarea>          
+          
+  <button onclick="saveProject()">💾 SAVE PROJECT</button>          
+</div>          
+          
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  doc,
+  updateDoc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCygtq-amer1gbfqyL2grIaerjfHTob7go",
+  authDomain: "my-app-1bf4d.firebaseapp.com",
+  projectId: "my-app-1bf4d",
+  storageBucket: "my-app-1bf4d.firebasestorage.app",
+  messagingSenderId: "622019647158",
+  appId: "1:622019647158:web:b78886a934342dca61f817"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+/* =========================
+   BACK
+========================= */
+window.goBack = function(){
+  window.location.href = "index.html";
+}
+
+/* =========================
+   OFFLINE QUEUE SYSTEM
+========================= */
+let queue = JSON.parse(localStorage.getItem("queue")) || [];
+
+/* =========================
+   EDIT MODE
+========================= */
+let editId = localStorage.getItem("editId");
+
+/* LOAD EDIT SAFE */
+if(editId){
+  try{
+    const ref = doc(db,"projects",editId);
+
+    getDoc(ref).then((snap)=>{
+      if(snap.exists()){
+        let data = snap.data();
+        document.getElementById("title").value = data.title || "";
+        document.getElementById("content").value = data.content || "";
+      }
+    });
+
+  } catch(e){
+    console.log("Offline edit mode active");
+  }
+}
+
+/* =========================
+   SAVE / UPDATE (FULL FIX)
+========================= */
+window.saveProject = async function(){
+
+  let title = document.getElementById("title").value;
+  let content = document.getElementById("content").value;
+  let date = new Date().toLocaleString();
+
+  if(!title || !content){
+    alert("Fill all fields!");
+    return;
+  }
+
+  let data = { title, content, date };
+
+  try{
+
+    if(editId){
+
+      if(navigator.onLine){
+        const ref = doc(db,"projects",editId);
+        await updateDoc(ref, data);
+      } else {
+        queue.push({
+          type: "update",
+          id: editId,
+          data
+        });
+        localStorage.setItem("queue", JSON.stringify(queue));
+      }
+
+      localStorage.removeItem("editId");
+      alert("Updated Successfully!");
+
+    } else {
+
+      /* CREATE PROJECT */
+
+      if(navigator.onLine){
+        await addDoc(collection(db,"projects"), data);
+      } else {
+        queue.push({
+          type: "add",
+          data
+        });
+        localStorage.setItem("queue", JSON.stringify(queue));
+      }
+
+      alert("Saved Successfully!");
+    }
+
+    window.location.href = "save.html";
+
+  } catch(e){
+    alert("Error: " + e);
+  }
+}
+
+/* =========================
+   AUTO SYNC WHEN ONLINE
+========================= */
+window.addEventListener("online", async () => {
+
+  let queue = JSON.parse(localStorage.getItem("queue")) || [];
+
+  if(queue.length === 0) return;
+
+  for(let item of queue){
+
+    try{
+
+      if(item.type === "add"){
+        await addDoc(collection(db,"projects"), item.data);
+      }
+
+      if(item.type === "update"){
+        const ref = doc(db,"projects", item.id);
+        await updateDoc(ref, item.data);
+      }
+
+    } catch(e){
+      console.log("Sync error:", e);
+    }
+
+  }
+
+  localStorage.removeItem("queue");
+
+  alert("🔥 Offline data synced to Firebase!");
+});
+
+</script>
+          
+</body>          
+</html>

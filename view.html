@@ -1,0 +1,152 @@
+<!DOCTYPE html>  
+<html>  
+<head>  
+<title>View Project</title>  
+  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+  
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap" rel="stylesheet">  
+  
+<style>  
+body{  
+  margin:0;  
+  font-family:'Poppins', sans-serif;  
+  height:100vh;  
+  
+  display:flex;  
+  justify-content:center;  
+  align-items:center;  
+  
+  background: linear-gradient(270deg, #0f172a, #1e293b, #020617);  
+  background-size:600% 600%;  
+  animation:bgMove 10s ease infinite;  
+}  
+  
+@keyframes bgMove{  
+  0%{background-position:0% 50%;}  
+  50%{background-position:100% 50%;}  
+  100%{background-position:0% 50%;}  
+}  
+  
+.container{  
+  width:90%;  
+  max-width:420px;  
+  height:760px;  
+  padding:20px;  
+  
+  background: rgba(255,255,255,0.08);  
+  backdrop-filter: blur(15px);  
+  
+  border-radius:12px;  
+  box-shadow:0 8px 25px rgba(0,0,0,0.6);  
+  
+  color:white;  
+  position:relative;  
+}  
+  
+h2{  
+  text-align:center;  
+  color:#22c55e;  
+  margin-bottom:10px;  
+}  
+  
+.content{  
+  margin-top:15px;  
+  padding:12px;  
+  
+  background: rgba(255,255,255,0.08);  
+  border-radius:12px;  
+  
+  white-space:pre-wrap;  
+  max-height:660px;  
+  overflow-y:auto;  
+}  
+  
+.back-icon{  
+  position:absolute;  
+  top:10px;  
+  left:10px;  
+  font-size:28px;  
+  cursor:pointer;  
+  color:white;  
+  user-select:none;  
+}  
+  
+.back-icon:hover{  
+  transform:scale(1.2);  
+}  
+</style>  
+  
+</head>  
+  
+<body>  
+  
+<div class="container">  
+  
+  <div class="back-icon" onclick="goBack()">⬅</div>  
+  
+  <h2 id="title">Loading...</h2>  
+  
+  <div class="content" id="content">  
+    Loading content...  
+  </div>  
+  
+</div>  
+  
+<script type="module">  
+  
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";  
+import {  
+  getFirestore,  
+  doc,  
+  getDoc  
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";  
+  
+const firebaseConfig = {  
+  apiKey: "AIzaSyCygtq-amer1gbfqyL2grIaerjfHTob7go",  
+  authDomain: "my-app-1bf4d.firebaseapp.com",  
+  projectId: "my-app-1bf4d",  
+  storageBucket: "my-app-1bf4d.firebasestorage.app",  
+  messagingSenderId: "622019647158",  
+  appId: "1:622019647158:web:b78886a934342dca61f817"  
+};  
+  
+const app = initializeApp(firebaseConfig);  
+const db = getFirestore(app);  
+  
+// back FIX 🔥  
+window.goBack = function(){  
+  window.location.href = "save.html";  
+}  
+  
+// get ID from save page  
+let id = localStorage.getItem("viewId");  
+  
+async function load(){  
+  if(!id){  
+    document.getElementById("title").innerText = "No Project Found";  
+    document.getElementById("content").innerText = "Missing ID";  
+    return;  
+  }  
+  
+  const ref = doc(db, "projects", id);  
+  const snap = await getDoc(ref);  
+  
+  if(snap.exists()){  
+    let data = snap.data();  
+  
+    document.getElementById("title").innerText = data.title || "No Title";  
+    document.getElementById("content").innerText = data.content || "No Content";  
+  }  
+  else{  
+    document.getElementById("title").innerText = "Deleted / Not Found";  
+    document.getElementById("content").innerText = "This project no longer exists.";  
+  }  
+}  
+  
+load();  
+  
+</script>  
+  
+</body>  
+</html>

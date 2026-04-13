@@ -1,0 +1,300 @@
+<!DOCTYPE html>                        
+<html>                        
+<head>                        
+<title>Saved Projects</title>                        
+                        
+<meta name="viewport" content="width=device-width, initial-scale=1.0">                        
+                        
+<style>                        
+body{                        
+  margin:0;                        
+  font-family:'Poppins', sans-serif;                        
+  color:white;                        
+                        
+  background: linear-gradient(270deg, #0f172a, #1e293b, #020617);                        
+  background-size:600% 600%;                        
+  animation:bgMove 10s ease infinite;                        
+}                        
+                        
+@keyframes bgMove{                        
+  0%{background-position:0% 50%;}                        
+  50%{background-position:100% 50%;}                        
+  100%{background-position:0% 50%;}                        
+}                        
+                        
+.light{                        
+  background:white;                        
+  color:black;                        
+}                        
+                        
+h2{                        
+  text-align:center;                        
+  margin-top:20px;                        
+  text-shadow:0 0 10px #22c55e;                        
+}                        
+                        
+#search{                        
+  width:85%;                        
+  padding:12px;                        
+  margin:15px auto;                        
+  display:block;                        
+  border:none;                        
+  outline:none;                        
+  border-radius:20px;                        
+  background: rgba(255,255,255,0.1);                        
+  color:white;                        
+  backdrop-filter: blur(10px);                        
+}                        
+                        
+#search:focus{                        
+  box-shadow:0 0 10px #22c55e;                        
+}                        
+                        
+.card{                        
+  width:90%;                        
+  margin:15px auto;                        
+  padding:15px;                        
+  border-radius:20px;                        
+  background: rgba(255,255,255,0.08);                        
+  backdrop-filter: blur(10px);                        
+  border:1px solid rgba(255,255,255,0.2);                        
+  box-shadow:0 8px 20px rgba(0,0,0,0.6);                        
+  transition:0.3s;                        
+}                        
+                        
+.card:hover{                        
+  transform:scale(1.02);                        
+  box-shadow:0 0 20px #22c55e;                        
+}                        
+                        
+.title{                        
+  font-size:18px;                        
+  margin-bottom:5px;                        
+}                        
+                        
+.date{                        
+  font-size:12px;                        
+  opacity:0.7;                        
+  margin-bottom:10px;                        
+}                        
+                        
+.btn{                        
+  padding:8px 12px;                        
+  margin:4px;                        
+  border:none;                        
+  border-radius:10px;                        
+  font-size:13px;                        
+  font-weight:bold;                        
+  cursor:pointer;                        
+  transition:0.2s;                        
+}                        
+                        
+.view{ background:#22c55e; }                        
+.edit{ background:#3b82f6; }                        
+.delete{ background:#ef4444; }                        
+.download{ background:#f59e0b; }                        
+                        
+.btn:hover{                        
+  transform:scale(1.05);                        
+  box-shadow:0 0 10px white;                        
+}                        
+                        
+.theme-btn{                        
+  position: fixed;                        
+  top: 15px;                        
+  right: 15px;                        
+  padding: 10px;                        
+  border-radius: 50%;                        
+  border: none;                        
+  background: #1e293b;                        
+  color: white;                        
+  cursor: pointer;                        
+  box-shadow:0 0 10px black;                        
+}                        
+                        
+.back-icon {                        
+  position: fixed;                        
+  top: 15px;                        
+  left: 15px;                        
+  font-size: 30px;                        
+  color: white;                        
+  cursor: pointer;                        
+  z-index: 9999;                        
+  user-select: none;                        
+}                        
+</style>                        
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap" rel="stylesheet">                        
+</head>                        
+                        
+<body>                        
+                        
+<div class="back-icon" onclick="goBack()">⬅</div>                        
+<button class="theme-btn" onclick="toggleTheme()">🌙</button>                        
+                        
+<h2>📁 Your Projects</h2>                        
+                        
+<input type="text" id="search" placeholder="🔍 Search..." onkeyup="searchProject()">                        
+                        
+<div id="list"></div>                        
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";                
+import { getFirestore, collection, getDocs, deleteDoc, doc }         
+from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";                
+
+const firebaseConfig = {                
+  apiKey: "AIzaSyCygtq-amer1gbfqyL2grIaerjfHTob7go",                
+  authDomain: "my-app-1bf4d.firebaseapp.com",                
+  projectId: "my-app-1bf4d",                
+  storageBucket: "my-app-1bf4d.firebasestorage.app",                
+  messagingSenderId: "622019647158",                
+  appId: "1:622019647158:web:b78886a934342dca61f817"                
+};                
+
+const app = initializeApp(firebaseConfig);                
+const db = getFirestore(app);                
+
+let projects = [];
+
+/* 🔥 FIX 1: SAVE LOCAL WHEN OFFLINE */
+function saveLocal(project){
+  let local = JSON.parse(localStorage.getItem("localProjects")) || [];
+
+  // prevent duplicates
+  local = local.filter(p => p.id !== project.id);
+
+  local.push(project);
+
+  localStorage.setItem("localProjects", JSON.stringify(local));
+}
+
+/* 🔥 FIX 2: LOAD BOTH FIREBASE + LOCAL */
+async function loadData(){                
+
+  let firebaseProjects = [];
+
+  try{
+    const snap = await getDocs(collection(db,"projects"));                
+    snap.forEach(d=>{                
+      let p = {id:d.id, ...d.data()};
+      firebaseProjects.push(p);
+
+      // ALSO SAVE FIREBASE DATA TO LOCAL CACHE
+      saveLocal(p);
+    });
+  } catch(e){
+    console.log("Offline mode");
+  }
+
+  let localProjects = JSON.parse(localStorage.getItem("localProjects")) || [];
+
+  projects = [...firebaseProjects, ...localProjects];
+
+  // remove duplicates
+  let map = {};
+  projects = projects.filter(p=>{
+    if(map[p.id]) return false;
+    map[p.id] = true;
+    return true;
+  });
+
+  showProjects(projects);                
+}                
+
+function showProjects(data){                        
+  let list = document.getElementById("list");                        
+  list.innerHTML = "";                        
+
+  if(!data || data.length === 0){                        
+    list.innerHTML = "<p style='text-align:center;'>No projects 😢</p>";                        
+    return;                        
+  }                        
+
+  data.forEach((p)=>{                        
+    list.innerHTML += `                        
+      <div class="card">                        
+        <div class="title">📄 ${p.title || ""}</div>                        
+        <div class="date">🕒 ${p.date || "No date"}</div>                        
+
+        <button class="btn view" onclick="viewProject('${p.id}')">👁 View</button>                        
+        <button class="btn edit" onclick="openProject('${p.id}')">✏ Edit</button>                        
+        <button class="btn delete" onclick="delProject('${p.id}')">🗑 Delete</button>                        
+
+        <button class="btn download"
+          data-title="${encodeURIComponent(p.title || "")}"
+          data-content="${encodeURIComponent(p.content || "")}"
+          onclick="downloadProject(this)">⬇ Download</button>                        
+      </div>                        
+    `;                        
+  });                        
+}                        
+
+window.searchProject = function(){                        
+  let input = document.getElementById("search").value.toLowerCase();                        
+  let filtered = projects.filter(p => (p.title || "").toLowerCase().includes(input));                        
+  showProjects(filtered);                        
+};                        
+
+window.viewProject = function(id){                
+  localStorage.setItem("viewId", id);                
+  window.location.href = "view.html";                
+};                
+
+window.openProject = function(id){                
+  localStorage.setItem("editId", id);                
+  window.location.href = "create.html";                
+};                
+
+window.delProject = async function(id){                        
+  if(confirm("Delete this project?")){                        
+    try{
+      await deleteDoc(doc(db,"projects",id));                        
+    }catch(e){}
+
+    let local = JSON.parse(localStorage.getItem("localProjects")) || [];
+    local = local.filter(p => p.id !== id);
+    localStorage.setItem("localProjects", JSON.stringify(local));
+
+    loadData();                        
+  }                        
+};                        
+
+window.downloadProject = function(btn){      
+  let title = decodeURIComponent(btn.dataset.title || "project");      
+  let content = decodeURIComponent(btn.dataset.content || "");      
+
+  let safeTitle = title.replace(/[\/\\:*?"<>|]/g, "_");      
+
+  let text = "Title: " + safeTitle + "\n\n" + content;      
+
+  let blob = new Blob([text], { type: "text/plain;charset=utf-8" });      
+
+  let url = URL.createObjectURL(blob);      
+
+  let a = document.createElement("a");      
+  a.href = url;      
+  a.download = safeTitle + ".txt";      
+  document.body.appendChild(a);      
+  a.click();      
+
+  setTimeout(() => {      
+    document.body.removeChild(a);      
+    URL.revokeObjectURL(url);      
+  }, 1000);      
+};        
+
+window.toggleTheme = function(){                        
+  document.body.classList.toggle("light");                        
+};                        
+
+window.goBack = function(){                        
+  window.location.href = "index.html";                        
+};                        
+
+loadData();          
+</script>                        
+
+</body>                        
+</html>

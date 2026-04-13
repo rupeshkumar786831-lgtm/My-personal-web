@@ -1,0 +1,202 @@
+<!DOCTYPE html>  
+<html>  
+<head>  
+<title>Home</title>  
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+  
+<style>  
+body{  
+  margin:0;  
+  height:100vh;  
+  font-family: 'Poppins', sans-serif;  
+  overflow:hidden;  
+  
+  display:flex;  
+  flex-direction:column;  
+  
+  background: linear-gradient(270deg, #0f172a, #1e293b, #020617);  
+  background-size: 600% 600%;  
+  animation: bgMove 10s ease infinite;  
+}  
+  
+/* 🌌 Background Animation */  
+@keyframes bgMove{  
+  0%{ background-position: 0% 50%; }  
+  50%{ background-position: 100% 50%; }  
+  100%{ background-position: 0% 50%; }  
+}  
+  
+/* 🎬 Splash Screen */  
+.splash{  
+  position: fixed;  
+  width:100%;  
+  height:100%;  
+  background:#020617;  
+  display:flex;  
+  justify-content:center;  
+  align-items:center;  
+  flex-direction:column;  
+  z-index:999;  
+}  
+  
+.splash h1{  
+  color:white;  
+  animation: fadeIn 2s ease;  
+}  
+  
+@keyframes fadeIn{  
+  from{opacity:0;}  
+  to{opacity:1;}  
+}  
+  
+/* Hide Splash */  
+.hide{  
+  display:none;  
+}  
+  
+/* 🔝 TOP */  
+.top{  
+  text-align:center;  
+  margin-top:20px;  
+}  
+  
+/* 💚 Logo Pulse */  
+.logo-img{  
+  width:100px;  
+  height:100px;  
+  border-radius:50%;  
+  object-fit:cover;  
+  border:3px solid #22c55e;  
+  animation: pulse 2s infinite;  
+}  
+  
+@keyframes pulse{  
+  0%{ box-shadow: 0 0 10px #22c55e; }  
+  50%{ box-shadow: 0 0 25px #22c55e; }  
+  100%{ box-shadow: 0 0 10px #22c55e; }  
+}  
+  
+.logo{  
+  color:white;  
+  font-size:30px;  
+  font-weight:bold;  
+  margin-top:10px;  
+}  
+  
+/* 🎯 CENTER */  
+.center{  
+  flex:1;  
+  display:flex;  
+  flex-direction:column;  
+  justify-content:center;  
+  align-items:center;  
+}  
+  
+/* 🔘 Button */  
+.box{  
+  width:280px;  
+  height:65px;  
+  margin:15px;  
+  
+  display:flex;  
+  justify-content:center;  
+  align-items:center;  
+  
+  border-radius:20px;  
+  
+  font-size:18px;  
+  font-weight:bold;  
+  color:white;  
+  
+  background: rgba(255,255,255,0.1);  
+  backdrop-filter: blur(10px);  
+  
+  border: 1px solid rgba(255,255,255,0.2);  
+  
+  box-shadow: 0 15px 20px rgba(0,0,0,0.5);  
+  
+  transition:0.25s ease;  
+}  
+  
+/* 💚 Hover Glow वापस */  
+.box:hover{  
+  transform: scale(1.05);  
+  box-shadow: 0 0 15px #22c55e,  
+              0 0 30px #22c55e,  
+              0 0 45px #22c55e;  
+}  
+  
+/* 👇 Click Press */  
+.box:active{  
+  transform: scale(0.95);  
+  box-shadow: 0 0 10px #22c55e;  
+}  
+  
+.box:hover{  
+  transform: scale(1.05);  
+}  
+  
+.box:active{  
+  transform: scale(0.95);  
+}  
+  
+a{  
+  text-decoration:none;  
+}  
+  
+/* 🔻 Bottom */  
+.bottom{  
+  text-align:center;  
+  margin-bottom:15px;  
+  color:#94a3b8;  
+}  
+</style>  
+  
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap" rel="stylesheet">  
+</head>  
+  
+<body>  
+  
+<!-- 🎬 Splash Screen -->  
+<div class="splash" id="splash">  
+  <h1>🔥 RVG GAMING 🔥</h1>  
+</div>  
+  
+<!-- 🔝 TOP -->  
+<div class="top">  
+  <img src="logo.png" class="logo-img">  
+  <div class="logo">RVG_GAMING</div>  
+</div>  
+  
+<!-- 🎯 CENTER -->  
+<div class="center">  
+  <a href="save.html" onclick="playSound()">  
+    <div class="box">📁 SAVE PROJECTS</div>  
+  </a>  
+  
+  <a href="create.html" onclick="playSound()">  
+    <div class="box">🚀 CREATE NEW</div>  
+  </a>  
+</div>  
+  
+<!-- 🔻 Bottom -->  
+<div class="bottom">  
+  Made with 💓 by RVG  
+</div>  
+  
+<!-- 🔊 Sound -->  
+<audio id="clickSound" src="click.mp3"></audio>  
+  
+<script>  
+setTimeout(()=>{  
+  document.getElementById("splash").classList.add("hide");  
+},2000);  
+  
+function playSound(){  
+  document.getElementById("clickSound").play();  
+}  
+</script>  
+  
+</body>  
+</html>
